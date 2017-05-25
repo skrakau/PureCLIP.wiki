@@ -4,7 +4,7 @@ Welcome to the PureCLIP wiki!
 
 * [[Preprocess iCLIP/eCLIP-seq reads | https://github.com/skrakau/PureCLIP/wiki/Preprocessing/]]
 
-Let's use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCSR661ICQ/]] from ENCODE ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]]), preprocessed as described in the previous step: 
+Let's use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCSR661ICQ/]] from ENCODE ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]]), preprocessed as described in the previous step or alternatively for testing you download the preprocessed [[ENCODE data | https://www.encodeproject.org/files/ENCFF280ONP/@@download/ENCFF280ONP.bam]] (would need extract R2 !).
 
  ## PureCLIP 
 
