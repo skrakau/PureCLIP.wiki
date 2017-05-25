@@ -21,10 +21,13 @@ Welcome to the PureCLIP wiki!
  # PureCLIP incorporating CL-motif scores
 
 In order to incorporate CL-motifs into the model of PureCLIP, first we need to:
+You can skip the first two points and use the provided precompiled list of common CL-motifs.
+However, it might be more accurate to use the CL-motifs specific to the used eCLIP experiment.
+
 1. Detect crosslink sites within an input control experiment:
 
 2. Learn CL-motifs on these sites using [DREME](http://meme-suite.org/doc/dreme.html) [cite]
-3.  
+3. Use [FIMO](http://meme-suite.org/doc/fimo.html) to compute motif occurrences associated with a score within your reference.
 
 
 
