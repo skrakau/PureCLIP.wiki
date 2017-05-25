@@ -11,8 +11,17 @@ For eCLIP data, it was suggested ([[Van Nostrand et. al, 2016| https://www.ncbi.
 
 
 ## Read mapping 
-CLIP-seq reads can be mapped with the RNA-seq aligner [[STAR | https://github.com/alexdobin/STAR]].
+CLIP-seq reads can be mapped with the RNA-seq read aligner [[STAR | https://github.com/alexdobin/STAR]] ([[Dobin et. al, 2013 | https://www.ncbi.nlm.nih.gov/pubmed/23104886]]).
+It allows to include genome annotations in order to enable the aligment against spliced transcripts.
+
+    STAR --outSAMtype BAM SortedByCoordinate --runThreadN 10 --genomeDir genome_index_hg19/ --readFilesIn reads_r1 input.reads_r2 --readFilesCommand  zcat --outFilterType BySJout --outFilterMultimapNmax 1 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --scoreDelOpen -1 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --outFileNamePrefix STAR/ --alignEndsType EndToEnd 
+
 
 
 ## PCR duplicate removal
+
+For CLIP-seq data it is crucial to remove PCR duplicates
+
+    umi_tools dedup -I pum2.aligned.bam --paired -S pum2.aligned.duplRm.bam
+ 
 
