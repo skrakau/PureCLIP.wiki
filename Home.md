@@ -6,19 +6,19 @@ Welcome to the PureCLIP wiki!
 
 
 
- # PureCLIP 
+ ## PureCLIP 
 
     ~/pureclip -i {input.bam} -bai {input.bai} -g {input.ref} -o {output.states} -nt 10 -iv '1;2;3;'
 
 
- # PureCLIP incorporating input control experiments
+ ## PureCLIP incorporating input control experiments
 
 
     ~/pureclip -i {input.bam} -bai {input.bai} -g {input.ref} -o {output.states} -nt 10 -iv '1;2;3;' -g1g2k -ibam '/project/lincRNA_seq/eCLIP/PUM2_new/input_reads/STAR/Aligned.f.duplRm.so.R2.bam' -ibai '/project/lincRNA_seq/eCLIP/PUM2_new/input_reads/STAR/Aligned.f.duplRm.so.R2.bam.bai'
 
 
 
- # PureCLIP incorporating CL-motif scores
+ ## PureCLIP incorporating CL-motif scores
 
 In order to incorporate CL-motifs into the model of PureCLIP, first we need to:
 You can skip the first two points and use the provided precompiled list of common CL-motifs.
@@ -38,7 +38,7 @@ However, it might be more accurate to use the CL-motifs specific to the used eCL
 
 
 
-# PureCLIPs output
+## PureCLIPs output
 
 The main output of PureCLIP is a BED6 file, containing individual crosslink sites together with a score:
 
