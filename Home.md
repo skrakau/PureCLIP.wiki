@@ -10,6 +10,12 @@ Welcome to the PureCLIP wiki!
 
     ~/pureclip -i {input.bam} -bai {input.bai} -g {input.ref} -o {output.states} -nt 10 -iv '1;2;3;'
 
+With --iv the chromosomes (or transcripts) can be specified that are used to learn the parameters of PureCLIPs HMM.
+This reduces the memory consumption and runtime.
+Usually, learning on a small subset of the chromosomes, e.g. Chr1-3, does not impair the results noticeable.
+However, in the case of very sparse data this can be adjusted.
+
+
 
  ## PureCLIP incorporating input control experiments
 
