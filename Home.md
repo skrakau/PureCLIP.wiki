@@ -1,5 +1,9 @@
 Welcome to the PureCLIP wiki!
 
+PureCLIP is a tool to detect protein-RNA interaction footprints from single-nucleotide CLIP-seq data, such as iCLIP and eCLIP.
+
+Before you start, please check 
+
 * [[Requirements  | https://github.com/skrakau/PureCLIP/wiki/Requirements]]
 
 * [[Preprocess iCLIP/eCLIP-seq reads | https://github.com/skrakau/PureCLIP/wiki/Preprocessing/]]
@@ -37,7 +41,7 @@ However, it might be more accurate to use the CL-motifs specific to the used eCL
 1. Detect crosslink sites within an input control experiment:
 
 2. Learn CL-motifs on these sites using [DREME](http://meme-suite.org/doc/dreme.html) ([[ Bailey et. al, 2011| https://www.ncbi.nlm.nih.gov/pubmed/21543442]])
-3. Use [FIMO](http://meme-suite.org/doc/fimo.html) to compute motif occurrences associated with a score within your reference.
+3. Use [FIMO](http://meme-suite.org/doc/fimo.html) ([[Grant et. al, 2011| https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3065696/]]) to compute motif occurrences associated with a score within your reference.
 
 
 
