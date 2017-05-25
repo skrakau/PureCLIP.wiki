@@ -36,3 +36,16 @@ In order to incorporate CL-motifs into the model of PureCLIP, first we need to:
 
 
 # PureCLIPs output
+
+The main output of PureCLIP is a BED6 file, containing individual crosslink sites together with a score:
+
+chromosome, start, start+1, state=3, score, strand
+
+Optionally, if an output file for binding regions is specified with
+    --or 
+individual crosslink sites with a distance <= d (specified with --dm) are merged and given out in a separate BED7 file:
+
+chromosome, start, end, ., score, strand, score1;score2;score3;
+
+where the 5th column is the sum of the crosslink site scores, while the 7th column contains the individiual crosslink scores.     
+, 
