@@ -44,9 +44,7 @@ The main output of PureCLIP is a BED6 file, containing individual crosslink site
 
 chromosome, start, start+1, state=3, score, strand
 
-Optionally, if an output file for binding regions is specified with
-    --or 
-individual crosslink sites with a distance <= d (specified with --dm) are merged and given out in a separate BED7 file:
+Optionally, if an output file for binding regions is specified with --or, individual crosslink sites with a distance <= d (specified with --dm) are merged and given out in a separate BED7 file:
 
 chromosome, start, end, ., score, strand, score1;score2;score3;
 
