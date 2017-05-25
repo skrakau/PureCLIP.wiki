@@ -8,7 +8,7 @@ Let's use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCS
 
  ## PureCLIP 
 
-    ~/pureclip -i {input.bam} -bai {input.bai} -g {input.ref} -o {output.states} -nt 10 -iv '1;2;3;'
+    ~/pureclip -i pum2.aligned.pooled.R2.bam -bai pum2.aligned.pooled.R2.bam.bai -g ref.fasta -o PureCLIP.crosslink_sites.bed -nt 10 -iv '1;2;3;'
 
 With --iv the chromosomes (or transcripts) can be specified that are used to learn the parameters of PureCLIPs HMM.
 This reduces the memory consumption and runtime.
