@@ -2,7 +2,7 @@ Welcome to the PureCLIP wiki!
 
 * [[Requirements  | https://github.com/skrakau/PureCLIP/wiki/Requirements]]
 
-* [[Preprocess iCLIP/eCLIP data | https://github.com/skrakau/PureCLIP/wiki/Preprocessing/]]
+* [[Preprocess iCLIP/eCLIP-seq reads | https://github.com/skrakau/PureCLIP/wiki/Preprocessing/]]
 
 
 
