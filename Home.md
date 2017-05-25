@@ -42,8 +42,6 @@ However, it might be more accurate to use the CL-motifs specific to the used eCL
 
 
 
-
-
 ## PureCLIPs output
 
 The main output of PureCLIP is a BED6 file, containing individual crosslink sites together with a score:
