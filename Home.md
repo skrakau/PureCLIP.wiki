@@ -29,7 +29,7 @@ However, in the case of very sparse data this can be adjusted.
 
  ## PureCLIP incorporating CL-motif scores
 
-In order to incorporate CL-motifs into the model of PureCLIP, first we need to:
+In order to incorporate CL-motifs into the model of PureCLIP, first we need to compute position-wise CL-motif scores, indicating the positions CL-affinity.
 You can skip the first two points and use the provided precompiled list of common CL-motifs.
 However, it might be more accurate to use the CL-motifs specific to the used eCLIP experiment.
 
@@ -40,7 +40,7 @@ However, it might be more accurate to use the CL-motifs specific to the used eCL
 
 
 
-    ~/pureclip -i {input.bam} -bai {input.bai} -g {input.ref} -o {output.states} -nt 10 -iv '1;2;3;' -nim 4 -fis '/project/lincRNA_seq/eCLIP/PUM2_new/FIMO_CL_MOTIFS/hmm_1_HMM_SET0.top5000_matches_thresh0.01/fimo.final.w10.m4.bed'
+    ~/pureclip -i pum2.aligned.pooled.R2.bam -bai pum2.aligned.pooled.R2.bam.bai -g hg19_ref.fasta -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv '1;2;3;' -nim 4 -fis fimo_occurences.w10.m4.bed
 
 
 
