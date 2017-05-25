@@ -7,6 +7,7 @@ Welcome to the PureCLIP wiki!
 Let's use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCSR661ICQ/]] from ENCODE ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]]), preprocessed as described in the previous step or alternatively for testing you download the preprocessed [[ENCODE data | https://www.encodeproject.org/files/ENCFF280ONP/@@download/ENCFF280ONP.bam]] (would need extract R2 !).
 
  ## PureCLIP 
+PureCLIP starts with mapped reads, to be precise it assumes only reads containing information about potential truncation events: R1 for iCLIP data and R2 for eCLIP data.
 
     ~/pureclip -i pum2.aligned.pooled.R2.bam -bai pum2.aligned.pooled.R2.bam.bai -g ref.fasta -o PureCLIP.crosslink_sites.bed -nt 10 -iv '1;2;3;'
 
