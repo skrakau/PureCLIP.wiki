@@ -20,7 +20,8 @@ It allows to include genome annotations in order to enable the aligment against 
 
 ## PCR duplicate removal
 
-For CLIP-seq data it is crucial to remove PCR duplicates
+For CLIP-seq data it is crucial to remove PCR duplicates, to allow for an accurate crosslink site detection.
+We use the tool [[UMI | https://github.com/CGATOxford/UMI-tools]] ([[ Smith et. al, 2017 | https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5340976/]])
 
     umi_tools dedup -I pum2.aligned.bam --paired -S pum2.aligned.duplRm.bam
  
