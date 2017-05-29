@@ -57,10 +57,10 @@ The computed scores are then handed over to PureCLIP together with the parameter
 
 The main output of PureCLIP is a BED6 file, containing individual crosslink sites together with a score:
 
-chromosome, start, start+1, state=3, score, strand
+chromosome, start, (start+1), (state=3), score, strand
 
-Optionally, if an output file for binding regions is specified with --or, individual crosslink sites with a distance <= d (specified with --dm) are merged and given out in a separate BED7 file:
+Optionally, if an output file for binding regions is specified with --or, individual crosslink sites with a distance <= d (specified with --dm) are merged and given out in a separate BED6 file:
 
-chromosome, start, end, ., score, strand, score1;score2;score3;
+chromosome, start, end, 'score1;score2;score3;', score, strand 
 
-where the 5th column is the sum of the crosslink site scores, while the 7th column contains the individiual crosslink scores.     
+where the 7th column contains the individiual crosslink scores, while the 5th column is the sum of these scores.     
