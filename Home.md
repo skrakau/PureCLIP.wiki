@@ -63,4 +63,4 @@ Optionally, if an output file for binding regions is specified with --or, indivi
 
 chromosome, start, end, 'score1;score2;score3;', score, strand 
 
-where the 7th column contains the individiual crosslink scores, while the 5th column is the sum of these scores.     
+where the 4th column contains the individiual crosslink scores, while the 5th column is the sum of these scores.     
