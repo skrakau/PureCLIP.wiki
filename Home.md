@@ -25,9 +25,9 @@ However, in the case of very sparse data this can be adjusted.
 
  ## PureCLIP incorporating input control experiments
 
+In order run PureCLIP with input control experiments, additionally hand over the preprocessed BAM file with -ibam and the associated BAI file with -bai:
 
     ~/pureclip -i pum2.aligned.pooled.R2.bam -bai pum2.aligned.pooled.R2.bam.bai -g hg19_ref.fasta -o PureCLIP.crosslink_sites.cov_inputSignal.bed -nt 10 -iv '1;2;3;' -g1g2k -ibam input_pum2.aligned.pooled.R2.bam -ibai input_pum2.aligned.pooled.R2.bam.bai
-
 
 
 
@@ -35,19 +35,16 @@ However, in the case of very sparse data this can be adjusted.
  ## PureCLIP incorporating CL-motif scores
 
 In order to incorporate CL-motifs into the model of PureCLIP, first we need to compute position-wise CL-motif scores, indicating the positions CL-affinity.
-You can skip the first two points and use the provided precompiled list of [common_CL-motifs](https://github.com/skrakau/PureCLIP_data/blob/master/common_CL-motifs/dreme.w10.k4.xml).
-However, it might be more accurate to use the CL-motifs specific to the used eCLIP experiment.
+You can use the provided precompiled list of [common_CL-motifs](https://github.com/skrakau/PureCLIP_data/blob/master/common_CL-motifs/dreme.w10.k4.xml).
+If you want to compute the CL-motifs specific to the used eCLIP experiment, please have a look [here](https://github.com/skrakau/PureCLIP/wiki/Compute-custom-CL-motifs-and-scores).
+Assume we have give a set of CL-motifs, we need to use [FIMO](http://meme-suite.org/doc/fimo.html) ([[Grant et. al, 2011| https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3065696/]]) to compute motif occurrences associated with a score within your reference.
+The following script runs FIMO to computes position-wise CL-motif scores by using only regions that are covered with CLIP-seq reads
 
-1. Detect crosslink sites within an input control experiment:
-
-2. Learn CL-motifs on these sites using [DREME](http://meme-suite.org/doc/dreme.html) ([[ Bailey et. al, 2011| https://www.ncbi.nlm.nih.gov/pubmed/21543442]])
-3. Use [FIMO](http://meme-suite.org/doc/fimo.html) ([[Grant et. al, 2011| https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3065696/]]) to compute motif occurrences associated with a score within your reference.
-
-    ~/compute_CLmotif_scores.sh 
+    ~/compute_CLmotif_scores.sh ref.fasta alignments.bam motifs.xml motifs.txt temp_dir/ fimo_clmotif_occurences.bed
 
 The computed scores are then handed over to PureCLIP, together with the parameter -nim 4, indicating that scores with associated motif IDs 1-4 will be used (Default: only scores with motif ID 1 will be used). 
 
-    ~/pureclip -i pum2.aligned.pooled.R2.bam -bai pum2.aligned.pooled.R2.bam.bai -g hg19_ref.fasta -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv '1;2;3;' -nim 4 -fis fimo_occurences.w10.m4.bed
+    ~/pureclip -i pum2.aligned.pooled.R2.bam -bai pum2.aligned.pooled.R2.bam.bai -g hg19_ref.fasta -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv '1;2;3;' -nim 4 -fis fimo_clmotif_occurences.bed
 
 
 
