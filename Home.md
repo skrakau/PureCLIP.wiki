@@ -35,7 +35,7 @@ However, in the case of very sparse data this can be adjusted.
  ## PureCLIP incorporating CL-motif scores
 
 In order to incorporate CL-motifs into the model of PureCLIP, first we need to compute position-wise CL-motif scores, indicating the positions CL-affinity.
-You can skip the first two points and use the provided precompiled list of common CL-motifs.
+You can skip the first two points and use the provided precompiled list of [common_CL-motifs](https://github.com/skrakau/PureCLIP_data/blob/master/common_CL-motifs/dreme.w10.k4.xml).
 However, it might be more accurate to use the CL-motifs specific to the used eCLIP experiment.
 
 1. Detect crosslink sites within an input control experiment:
@@ -43,7 +43,9 @@ However, it might be more accurate to use the CL-motifs specific to the used eCL
 2. Learn CL-motifs on these sites using [DREME](http://meme-suite.org/doc/dreme.html) ([[ Bailey et. al, 2011| https://www.ncbi.nlm.nih.gov/pubmed/21543442]])
 3. Use [FIMO](http://meme-suite.org/doc/fimo.html) ([[Grant et. al, 2011| https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3065696/]]) to compute motif occurrences associated with a score within your reference.
 
+    ~/compute_CLmotif_scores.sh 
 
+The computed scores are then handed over to PureCLIP, together with the parameter -nim 4, indicating that scores with associated motif IDs 1-4 will be used (Default: only scores with motif ID 1 will be used). 
 
     ~/pureclip -i pum2.aligned.pooled.R2.bam -bai pum2.aligned.pooled.R2.bam.bai -g hg19_ref.fasta -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv '1;2;3;' -nim 4 -fis fimo_occurences.w10.m4.bed
 
