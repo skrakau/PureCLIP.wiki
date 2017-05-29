@@ -23,9 +23,9 @@ However, in the case of very sparse data this can be adjusted.
 
 
 
- ## PureCLIP incorporating input control experiments
+ ## PureCLIP incorporating input control data
 
-To run PureCLIP with input control experiments, additionally hand over the (preprocessed) BAM file from the input experiment with -ibam and the associated BAI file with -bai:
+To run PureCLIP with input control data, additionally hand over the (preprocessed) BAM file from the input experiment with -ibam and the associated BAI file with -bai:
 
     ~/pureclip -i pum2.aligned.pooled.R2.bam -bai pum2.aligned.pooled.R2.bam.bai -g hg19_ref.fasta -o PureCLIP.crosslink_sites.cov_inputSignal.bed -nt 10 -iv '1;2;3;' -g1g2k -ibam input_pum2.aligned.pooled.R2.bam -ibai input_pum2.aligned.pooled.R2.bam.bai
 
