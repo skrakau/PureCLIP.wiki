@@ -40,11 +40,14 @@ If you want to compute the CL-motifs specific to the used eCLIP experiment, plea
 Assume we have give a set of CL-motifs, we need to use [FIMO](http://meme-suite.org/doc/fimo.html) ([[Grant et. al, 2011| https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3065696/]]) to compute motif occurrences associated with a score within your reference.
 The following script first retrieves reference regions covered by the target experiment, then runs FIMO to compute position-wise CL-motif match scores and chooses for each position the motif with the highest score:
 
-    ~/compute_CLmotif_scores.sh ref.fasta alignments.bam motifs.xml motifs.txt fimo_clmotif_occurences.bed
+    export BEDTOOLS=/path/to/bedtools        # if not specified, PATH is searched
+    export FIMO=/path/to/fimo                # if not specified, PATH is searched
+    export WINEXTRACT=/path/to/winextract    # built together with PureCLIP
+    compute_CLmotif_scores.sh ref.fasta alignments.bam motifs.xml motifs.txt fimo_clmotif_occurences.bed
 
 The computed scores are then handed over to PureCLIP together with the parameter -nim 4, indicating that scores with associated motif IDs 1-4 will be used (default: only scores with motif ID 1 will be used). 
 
-    ~/pureclip -i pum2.aligned.pooled.R2.bam -bai pum2.aligned.pooled.R2.bam.bai -g hg19_ref.fasta -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv '1;2;3;' -nim 4 -fis fimo_clmotif_occurences.bed
+    pureclip -i pum2.aligned.pooled.R2.bam -bai pum2.aligned.pooled.R2.bam.bai -g hg19_ref.fasta -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv '1;2;3;' -nim 4 -fis fimo_clmotif_occurences.bed
 
 
 
