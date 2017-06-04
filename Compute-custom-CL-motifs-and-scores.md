@@ -5,4 +5,4 @@
 
 3. Use [FIMO](http://meme-suite.org/doc/fimo.html) ([[Grant et. al, 2011| https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3065696/]]) to compute motif occurrences associated with a score within your reference.
 
-    ~/compute_CLmotif_scores.sh 
+    compute_CLmotif_scores.sh 
