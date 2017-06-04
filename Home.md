@@ -2,26 +2,25 @@ Welcome to the PureCLIP wiki!
 
 PureCLIP is a tool to detect protein-RNA interaction footprints from single-nucleotide CLIP-seq data, such as iCLIP and eCLIP.
 
-Before you start, please check 
-
+Before you start, please check the
 * [[Requirements  | https://github.com/skrakau/PureCLIP/wiki/Requirements]]
 
-* [[Preprocess iCLIP/eCLIP-seq reads | https://github.com/skrakau/PureCLIP/wiki/Preprocessing/]]
+and if necessary
+* [[Preprocess iCLIP/eCLIP-seq reads | https://github.com/skrakau/PureCLIP/wiki/Preprocessing/]].
 
-In the following we use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCSR661ICQ/]] from ENCODE ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]]), preprocessed as described in the previous step.
-
-#### Preparing sample files
-Alternatively you can download preprocessed [[data from ENCODE | https://www.encodeproject.org/files/ENCFF280ONP/@@download/ENCFF280ONP.bam]], and filter the paired-end data to keep only R2:
+#### Preparing sample files for minimal example
+As a first example you can download preprocessed [[data from ENCODE | https://www.encodeproject.org/files/ENCFF280ONP/@@download/ENCFF280ONP.bam]], and filter the paired-end data to keep only R2:
 
     wget -O pum2.aligned.prepro.bam https://www.encodeproject.org/files/ENCFF280ONP/@@download/ENCFF280ONP.bam
     samtools view -hb -f 130 pum2.aligned.prepro.bam -o pum2.aligned.prepro.R2.bam
     samtools index pum2.aligned.prepro.R2.bam
 
-
 As a reference genome, you can download e.g. the FASTA file from ENSEMBL:
 
     wget -O ref.GRCh38.fa.gz ftp://ftp.ensembl.org/pub/release-77/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz 
     gunzip ref.GRCh38.fa.gz
+
+
 
 
  ## PureCLIP in basic mode
@@ -30,20 +29,20 @@ To run PureCLIP in basic mode, it requires BAM and BAI files, the reference geno
 
     pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -iv '1;2;3;' -nt 10 -o PureCLIP.crosslink_sites.bed
 
-With -iv the chromosomes (or transcripts) can be specified that will be used to learn the parameters of PureCLIPs HMM.
+With `-iv` the chromosomes (or transcripts) can be specified that will be used to learn the parameters of PureCLIPs HMM.
 This reduces the memory consumption and runtime.
 Usually, learning on a small subset of the chromosomes, e.g. Chr1-3, does not impair the results noticeable.
 However, in the case of very sparse data this can be adjusted.
-With -nt the number threads for parallelization can be specified. 
+With `-nt` the number threads for parallelization can be specified. 
 
 
  ## PureCLIP incorporating input control data
 
-To run PureCLIP with input control data, additionally hand over the (preprocessed) BAM file from the input experiment with -ibam and the associated BAI file with -ibai:
+To run PureCLIP with input control data, additionally hand over the (preprocessed) BAM file from the input experiment with `-ibam` and the associated BAI file with `-ibai`:
 
-    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -o PureCLIP.crosslink_sites.cov_inputSignal.bed -nt 10 -iv '1;2;3;' -g1g2k -ibam input_pum2.prepro.R2.bam -ibai input_pum2.prepro.R2.bam.bai
+    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -iv '1;2;3;' -nt 10 -o PureCLIP.crosslink_sites.cov_inputSignal.bed -g1g2k -ibam pum2_input.prepro.R2.bam -ibai pum2_input.prepro.R2.bam.bai
 
-
+The parameter `-g1g2k` constraints the shape parameter of the second gamma distribution to be smaller or equal than the shape parameter of the first gamma distribution. 
 
 
  ## PureCLIP incorporating CL-motif scores
@@ -59,7 +58,7 @@ The following script first retrieves reference regions covered by the target exp
     export WINEXTRACT=/path/to/winextract    # built together with PureCLIP
     compute_CLmotif_scores.sh ref.fa pum2.aligned.prepro.R2.bam motifs.xml motifs.txt fimo_clmotif_occurences.bed
 
-The computed scores are then handed over to PureCLIP together with the parameter -nim 4, indicating that scores with associated motif IDs 1-4 will be used (default: only scores with motif ID 1 will be used). 
+The computed scores are then handed over to PureCLIP together with the parameter `-nim 4`, indicating that scores with associated motif IDs 1-4 will be used (default: only scores with motif ID 1 will be used). 
 
     pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv '1;2;3;' -nim 4 -fis fimo_clmotif_occurences.bed
 
@@ -80,7 +79,7 @@ The main output of PureCLIP is a BED6 file, containing individual crosslink site
 
 Optionally, if an output file for binding regions is specified with -or, individual crosslink sites with a distance <= d (specified with -dm, default 8 bp) are merged and given out in a separate BED6 file:
  
-1. **chr** Name of the chromosome or scaffold.
+1. **chr:** Name of the chromosome or scaffold.
 2. **start:** Start position, position of first crosslink site.
 3. **end:** End position, position behind last crosslink site.
 4. **indiv. scores:** 'score1;score2;score3;' 
