@@ -1,4 +1,12 @@
 This tutorial will walk you through an example how to preprocess your iCLIP/eCLIP data before analysing it.
+This only serves as a guide and you can of course also use your own CLIP-seq preprocessing workflow.
+
+## Requirements for this preprocessing tutorial
+* [[cutadapt | https://github.com/marcelm/cutadapt]]
+* [[samtools | https://github.com/samtools/samtools]]
+* [[STAR | https://github.com/alexdobin/STAR]] 
+* [[UMI | https://github.com/CGATOxford/UMI-tools]]
+* [[fastqc | https://www.bioinformatics.babraham.ac.uk/projects/fastqc/]]
 
 ## Data retrieval
 Let's start with downloading the data.
@@ -85,6 +93,7 @@ and filter for R2:
     samtools index aligned.f.duplRm.pooled.R2.bam
 
 ## Quality control
-The quality of the preprocessed data can be assessed with [[fastqc | https://www.bioinformatics.babraham.ac.uk/projects/fastqc/]]:
+It's always a good idea to assess the quality of the data prior to the actual analysis.
+For this we use [[fastqc | https://www.bioinformatics.babraham.ac.uk/projects/fastqc/]]:
 
     fastqc -o fastqc/ aligned.f.duplRm.pooled.R2.bam
