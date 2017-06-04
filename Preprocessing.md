@@ -1,28 +1,69 @@
+## Data retrieval
+In the following we use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCSR661ICQ/]] from ENCODE ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]])
+
+    wget -O reads.rep1.R1.fastq.gz https://www.encodeproject.org/files/ENCFF956TOZ/@@download/ENCFF956TOZ.fastq.gz
+    wget -O reads.rep1.R2.fastq.gz https://www.encodeproject.org/files/ENCFF133DNM/@@download/ENCFF133DNM.fastq.gz
+    wget -O reads.rep2.R1.fastq.gz https://www.encodeproject.org/files/ENCFF041KJT/@@download/ENCFF041KJT.fastq.gz
+    wget -O reads.rep2.R2.fastq.gz https://www.encodeproject.org/files/ENCFF462SCV/@@download/ENCFF462SCV.fastq.gz
+
+As a reference genome, we can download e.g. the primary assembly (chromosomes and scaffolds) from ENSEMBL:
+
+    wget -O ref.GRCh38.fa.gz ftp://ftp.ensembl.org/pub/release-77/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz 
+    gunzip ref.GRCh38.fa.gz
+
+For genome annotation we use the comprehensive set from Gencode
+
+    wget -O annotation.v26.gtf ftp://ftp.sanger.ac.uk/pub/gencode/Gencode_human/release_26/gencode.v26.primary_assembly.annotation.gtf.gz
+
 ## Adaptor trimming
 Possible adapter contaminations at 3' ends can be removed using the tool [[cutadapt | https://github.com/marcelm/cutadapt]], while discarding reads shorter than 18bp: 
 
-    ~/cutadapt -f fastq --match-read-wildcards --times 1 -e 0.1 -O 1 --quality-cutoff 6 -m 18 -a NNNNNAGATCGGAAGAGCACACGTCTGAACTCCAGTCAC -g CTTCCGATCTACAAGTT  -g CTTCCGATCTTGGTCCT -A AACTTGTAGATCGGA -A AGGACCAAGATCGGA -A ACTTGTAGATCGGAA -A GGACCAAGATCGGAA  -A CTTGTAGATCGGAAG  -A GACCAAGATCGGAAG -A TTGTAGATCGGAAGA -A ACCAAGATCGGAAGA -A TGTAGATCGGAAGAG -A CCAAGATCGGAAGAG -A GTAGATCGGAAGAGC -A CAAGATCGGAAGAGC -A TAGATCGGAAGAGCG  -A AAGATCGGAAGAGCG -A AGATCGGAAGAGCGT  -A GATCGGAAGAGCGTC -A ATCGGAAGAGCGTCG -A TCGGAAGAGCGTCGT -A CGGAAGAGCGTCGTG -A GGAAGAGCGTCGTGT -o output.r1 -p output.r2 input.r1 input.r2
-
+    cutadapt -f fastq --match-read-wildcards --times 1 -e 0.1 -O 1 --quality-cutoff 6 -m 18 -a NNNNNAGATCGGAAGAGCACACGTCTGAACTCCAGTCAC -g CTTCCGATCTACAAGTT  -g CTTCCGATCTTGGTCCT -A AACTTGTAGATCGGA -A AGGACCAAGATCGGA -A ACTTGTAGATCGGAA -A GGACCAAGATCGGAA  -A CTTGTAGATCGGAAG  -A GACCAAGATCGGAAG -A TTGTAGATCGGAAGA -A ACCAAGATCGGAAGA -A TGTAGATCGGAAGAG -A CCAAGATCGGAAGAG -A GTAGATCGGAAGAGC -A CAAGATCGGAAGAGC -A TAGATCGGAAGAGCG  -A AAGATCGGAAGAGCG -A AGATCGGAAGAGCGT  -A GATCGGAAGAGCGTC -A ATCGGAAGAGCGTCG -A TCGGAAGAGCGTCGT -A CGGAAGAGCGTCGTG -A GGAAGAGCGTCGTGT -o reads.rep1.R1.trimmed.fastq.gz -p reads.rep1.R2.trimmed.fastq.gz reads.rep1.R1.fastq.gz reads.rep1.R2.fastq.gz
 
 For eCLIP data, it was suggested ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]]) to use two rounds of adapter contamination to correct for possible double ligations events.
 
-    ~/cutadapt -f fastq --match-read-wildcards --times 1 -e 0.1 -O 5 --quality-cutoff 6 -m 18 -A AACTTGTAGATCGGA -A AGGACCAAGATCGGA -A ACTTGTAGATCGGAA -A GGACCAAGATCGGAA -A CTTGTAGATCGGAAG -A GACCAAGATCGGAAG -A TTGTAGATCGGAAGA -A ACCAAGATCGGAAGA -A TGTAGATCGGAAGAG -A CCAAGATCGGAAGAG -A GTAGATCGGAAGAGC -A CAAGATCGGAAGAGC -A TAGATCGGAAGAGCG -A AAGATCGGAAGAGCG -A AGATCGGAAGAGCGT -A GATCGGAAGAGCGTC -A ATCGGAAGAGCGTCG -A TCGGAAGAGCGTCGT -A CGGAAGAGCGTCGTG -A GGAAGAGCGTCGTGT -o output.r1 -p output.r2 input.r1 input.r2
+    cutadapt -f fastq --match-read-wildcards --times 1 -e 0.1 -O 5 --quality-cutoff 6 -m 18 -A AACTTGTAGATCGGA -A AGGACCAAGATCGGA -A ACTTGTAGATCGGAA -A GGACCAAGATCGGAA -A CTTGTAGATCGGAAG -A GACCAAGATCGGAAG -A TTGTAGATCGGAAGA -A ACCAAGATCGGAAGA -A TGTAGATCGGAAGAG -A CCAAGATCGGAAGAG -A GTAGATCGGAAGAGC -A CAAGATCGGAAGAGC -A TAGATCGGAAGAGCG -A AAGATCGGAAGAGCG -A AGATCGGAAGAGCGT -A GATCGGAAGAGCGTC -A ATCGGAAGAGCGTCG -A TCGGAAGAGCGTCGT -A CGGAAGAGCGTCGTG -A GGAAGAGCGTCGTGT -o reads.rep1.R1.trimmed2.fastq.gz -p reads.rep1.R2.trimmed2.fastq.gz reads.rep1.R1.trimmed.fastq.gz reads.rep1.R2.trimmed.fastq.gz
 
+Please note, that this has to be done also for the second replicate.
 
+## Preparing read IDs for UMI
+We remove PCR duplicates based on the mapping position and random barcodes using UMI, which requires the read ID in the format _@HISEQ:87:00000000_BARCODE read1_.
+Therefore we append the barcode to the read ID with the following command
+
+    zcat reads.rep1.R1.trimmed2.fastq.gz > reads.rep1.R1.trimmed2.fastq
+    awk -v l=10 'BEGIN{OFS=FS=" "} substr($1, 1, 1) == "@" {print "@" substr($1, (l+3), 500) "_" substr($1, 2, l) " " $2 }; substr($1, 1, 1) != "@" {print}; ' reads.rep1.R1.trimmed2.fastq  | gzip > reads.rep1.R1.trimmed2.bc.fastq.gz
+
+where `l=10` denotes the used barcode length.
+Again this has to be done for both replicates and for R1 and R2.
 
 ## Read mapping 
 CLIP-seq reads can be mapped with the RNA-seq read aligner [[STAR | https://github.com/alexdobin/STAR]] ([[Dobin et. al, 2013 | https://www.ncbi.nlm.nih.gov/pubmed/23104886]]).
-It allows to include genome annotations in order to enable the aligment against spliced transcripts.
+It allows to include genome annotations in order to enable the alignment against spliced transcripts.
+First, we need to prepare the genome index, using the annotation file:
 
-    STAR --outSAMtype BAM SortedByCoordinate --runThreadN 10 --genomeDir genome_index_hg19/ --readFilesIn reads_r1 input.reads_r2 --readFilesCommand  zcat --outFilterType BySJout --outFilterMultimapNmax 1 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --scoreDelOpen -1 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --outFileNamePrefix STAR/ --alignEndsType EndToEnd 
+    mkdir genome_index
+    STAR --runThreadN 10 --runMode genomeGenerate --genomeDir genome_index/ --genomeFastaFiles ref.GRCh38.fa --sjdbGTFfile annotation.v26.gtf --sjdbOverhang 49
+
+Next, we map the reads (R1 and R2) against the indexed genome:
+
+    mkdir STAR
+    STAR --outSAMtype BAM SortedByCoordinate --runThreadN 10 --genomeDir genome_index/ --readFilesIn reads.rep1.R1.trimmed2.bc.fastq.gz reads.rep1.R2.trimmed2.bc.fastq.gz --readFilesCommand  zcat --outFilterType BySJout --outFilterMultimapNmax 1 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --scoreDelOpen -1 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --outFileNamePrefix STAR/ --alignEndsType EndToEnd 
+
+The aligned reads will be written to STAR/Aligned.sortedByCoord.out.bam .
 
 
+## PCR duplicate removal using UMI
 
-## PCR duplicate removal
-
-For CLIP-seq data it is crucial to remove PCR duplicates, to allow for an accurate crosslink site detection.
+For truncation based CLIP-seq data it is crucial to remove PCR duplicates to allow for an accurate crosslink site detection.
 We use the tool [[UMI | https://github.com/CGATOxford/UMI-tools]] ([[ Smith et. al, 2017 | https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5340976/]]), which is able to handle errors within barcode sequences.
 
-    umi_tools dedup -I pum2.aligned.bam --paired -S pum2.aligned.duplRm.bam
+    umi_tools dedup -I STAR/Aligned.sortedByCoord.out.bam --paired -S aligned.duplRm.bam
  
 
+## Pooling
+
+
+
+## Quality control
+Finally, the quality of the preprocessed data can be assessed with fastqc:
+    fastqc -o fastqc/ aligned.duplRm.bam
