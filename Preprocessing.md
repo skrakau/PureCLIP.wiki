@@ -15,6 +15,8 @@ For genome annotation we use the comprehensive set from Gencode
 
     wget -O annotation.v26.gtf ftp://ftp.sanger.ac.uk/pub/gencode/Gencode_human/release_26/gencode.v26.primary_assembly.annotation.gtf.gz
 
+The following steps need to be done for both replicates, while only described for rep1.
+
 ## Adaptor trimming
 Possible adapter contaminations at 3' ends can be removed using the tool [[cutadapt | https://github.com/marcelm/cutadapt]], while discarding reads shorter than 18bp: 
 
@@ -24,19 +26,19 @@ For eCLIP data, it was suggested ([[Van Nostrand et. al, 2016| https://www.ncbi.
 
     cutadapt -f fastq --match-read-wildcards --times 1 -e 0.1 -O 5 --quality-cutoff 6 -m 18 -A AACTTGTAGATCGGA -A AGGACCAAGATCGGA -A ACTTGTAGATCGGAA -A GGACCAAGATCGGAA -A CTTGTAGATCGGAAG -A GACCAAGATCGGAAG -A TTGTAGATCGGAAGA -A ACCAAGATCGGAAGA -A TGTAGATCGGAAGAG -A CCAAGATCGGAAGAG -A GTAGATCGGAAGAGC -A CAAGATCGGAAGAGC -A TAGATCGGAAGAGCG -A AAGATCGGAAGAGCG -A AGATCGGAAGAGCGT -A GATCGGAAGAGCGTC -A ATCGGAAGAGCGTCG -A TCGGAAGAGCGTCGT -A CGGAAGAGCGTCGTG -A GGAAGAGCGTCGTGT -o reads.rep1.R1.trimmed2.fastq.gz -p reads.rep1.R2.trimmed2.fastq.gz reads.rep1.R1.trimmed.fastq.gz reads.rep1.R2.trimmed.fastq.gz
 
-Please note, that this has to be done also for the second replicate.
 
 ## Preparing read IDs for UMI
 We remove PCR duplicates based on the mapping position and random barcodes using UMI, which requires the read ID in the format _@HISEQ:87:00000000_BARCODE read1_.
 Therefore we append the barcode to the read ID with the following command
 
     zcat reads.rep1.R1.trimmed2.fastq.gz > reads.rep1.R1.trimmed2.fastq
+    zcat reads.rep1.R2.trimmed2.fastq.gz > reads.rep1.R2.trimmed2.fastq
     awk -v l=10 'BEGIN{OFS=FS=" "} substr($1, 1, 1) == "@" {print "@" substr($1, (l+3), 500) "_" substr($1, 2, l) " " $2 }; substr($1, 1, 1) != "@" {print}; ' reads.rep1.R1.trimmed2.fastq  | gzip > reads.rep1.R1.trimmed2.bc.fastq.gz
+    awk -v l=10 'BEGIN{OFS=FS=" "} substr($1, 1, 1) == "@" {print "@" substr($1, (l+3), 500) "_" substr($1, 2, l) " " $2 }; substr($1, 1, 1) != "@" {print}; ' reads.rep1.R2.trimmed2.fastq  | gzip > reads.rep1.R2.trimmed2.bc.fastq.gz
 
 where `l=10` denotes the used barcode length.
-Again this has to be done for both replicates and for R1 and R2.
 
-## Read mapping 
+## Read mapping with STAR
 CLIP-seq reads can be mapped with the RNA-seq read aligner [[STAR | https://github.com/alexdobin/STAR]] ([[Dobin et. al, 2013 | https://www.ncbi.nlm.nih.gov/pubmed/23104886]]).
 It allows to include genome annotations in order to enable the alignment against spliced transcripts.
 First, we need to prepare the genome index, using the annotation file:
@@ -49,21 +51,36 @@ Next, we map the reads (R1 and R2) against the indexed genome:
     mkdir STAR
     STAR --outSAMtype BAM SortedByCoordinate --runThreadN 10 --genomeDir genome_index/ --readFilesIn reads.rep1.R1.trimmed2.bc.fastq.gz reads.rep1.R2.trimmed2.bc.fastq.gz --readFilesCommand  zcat --outFilterType BySJout --outFilterMultimapNmax 1 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --scoreDelOpen -1 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --outFileNamePrefix STAR/ --alignEndsType EndToEnd 
 
+The parameter `--outFilterMultimapNmax 1` ensures only uniquely mapping reads will be reported.
+We used the primary assembly containing scaffolds as reference, since this allows us to filter out reads that map both against a main chromosome and against a scaffold (e.g. ribosomal RNA).   
 The aligned reads will be written to STAR/Aligned.sortedByCoord.out.bam .
 
+## Filtering
+We filter the aligned reads to obtain only reads mapping against the main chromosomes:
+ 
+        samtools view -hb -f 2 STAR/Aligned.sortedByCoord.out.bam -o aligned.f.bam 1:1 10:1 11:1 12:1 13:1 14:1 15:1 16:1 17:1 18:1 19:1 2:1 20:1 21:1 22:1 3:1 4:1 5:1 6:1 7:1 8:1 9:1 X:1 Y:1
+        samtools index aligned.f.bam
 
 ## PCR duplicate removal using UMI
 
 For truncation based CLIP-seq data it is crucial to remove PCR duplicates to allow for an accurate crosslink site detection.
 We use the tool [[UMI | https://github.com/CGATOxford/UMI-tools]] ([[ Smith et. al, 2017 | https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5340976/]]), which is able to handle errors within barcode sequences.
 
-    umi_tools dedup -I STAR/Aligned.sortedByCoord.out.bam --paired -S aligned.duplRm.bam
+    umi_tools dedup -I aligned.f.bam --paired -S aligned.f.duplRm.bam
  
 
-## Pooling
+## Pooling and R2 retrieval
 
+Finally, we merge the preprocessed alignments of the individual replicates:
 
+    samtools merge -f aligned.f.duplRm.pooled.bam rep1/aligned.f.duplRm.bam rep2/aligned.f.duplRm.bam
+
+and filter for R2:
+ 
+    samtools view -hb -f 130 aligned.f.duplRm.pooled.bam -o aligned.f.duplRm.pooled.R2.bam
+    samtools index aligned.f.duplRm.pooled.R2.bam
 
 ## Quality control
-Finally, the quality of the preprocessed data can be assessed with fastqc:
+The quality of the preprocessed data can be assessed with [[fastqc | https://www.bioinformatics.babraham.ac.uk/projects/fastqc/]]:
+
     fastqc -o fastqc/ aligned.duplRm.bam
