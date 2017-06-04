@@ -9,25 +9,35 @@ Before you start, please check
 * [[Preprocess iCLIP/eCLIP-seq reads | https://github.com/skrakau/PureCLIP/wiki/Preprocessing/]]
 
 We use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCSR661ICQ/]] from ENCODE ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]]), preprocessed as described in the previous step.
-Alternatively for testing you can download the preprocessed [[ENCODE data | https://www.encodeproject.org/files/ENCFF280ONP/@@download/ENCFF280ONP.bam]] (would need extract R2 !).
 
- ## PureCLIP 
-PureCLIP starts with mapped reads, to be precise it assumes only reads containing information about potential truncation events: R1 for iCLIP data and R2 for eCLIP data.
+Alternatively you can download the preprocessed [[ENCODE data | https://www.encodeproject.org/files/ENCFF280ONP/@@download/ENCFF280ONP.bam]], and filter the paired-end data to keep only R2:
 
-    ~/pureclip -i pum2.aligned.pooled.R2.bam -bai pum2.aligned.pooled.R2.bam.bai -g ref.fasta -o PureCLIP.crosslink_sites.bed -nt 10 -iv '1;2;3;'
+    samtools view -hb -f 130 pum2.aligned.prepro.bam -o pum2.aligned.prepro.R2.bam
+    samtools index pum2.aligned.prepro.R2.bam
 
-With --iv the chromosomes (or transcripts) can be specified that are used to learn the parameters of PureCLIPs HMM.
+
+As a reference genome, you can download e.g. the FASTA file from ENSEMBL:
+
+    wget ftp://ftp.ensembl. org/pub/release-77/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_ assembly.fa.gz -O ref.GRCh38.fa
+
+ ## PureCLIP in basic mode
+PureCLIP expects aligned reads as input, more precisely it assumes only reads containing information about potential truncation events: R1 for iCLIP data and R2 for eCLIP data.
+To run PureCLIP in basic mode, it requires BAM and BAI files, the reference genome and a specified output file: 
+
+    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -iv '1;2;3;' -nt 10 -o PureCLIP.crosslink_sites.bed
+
+With -iv the chromosomes (or transcripts) can be specified that will be used to learn the parameters of PureCLIPs HMM.
 This reduces the memory consumption and runtime.
 Usually, learning on a small subset of the chromosomes, e.g. Chr1-3, does not impair the results noticeable.
 However, in the case of very sparse data this can be adjusted.
-
+With -nt the number threads for parallelization can be specified. 
 
 
  ## PureCLIP incorporating input control data
 
 To run PureCLIP with input control data, additionally hand over the (preprocessed) BAM file from the input experiment with -ibam and the associated BAI file with -bai:
 
-    ~/pureclip -i pum2.aligned.pooled.R2.bam -bai pum2.aligned.pooled.R2.bam.bai -g hg19_ref.fasta -o PureCLIP.crosslink_sites.cov_inputSignal.bed -nt 10 -iv '1;2;3;' -g1g2k -ibam input_pum2.aligned.pooled.R2.bam -ibai input_pum2.aligned.pooled.R2.bam.bai
+    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -o PureCLIP.crosslink_sites.cov_inputSignal.bed -nt 10 -iv '1;2;3;' -g1g2k -ibam input_pum2.prepro.R2.bam -ibai input_pum2.prepro.R2.bam.bai
 
 
 
@@ -43,11 +53,11 @@ The following script first retrieves reference regions covered by the target exp
     export BEDTOOLS=/path/to/bedtools        # if not specified, PATH is searched
     export FIMO=/path/to/fimo                # if not specified, PATH is searched
     export WINEXTRACT=/path/to/winextract    # built together with PureCLIP
-    compute_CLmotif_scores.sh ref.fasta alignments.bam motifs.xml motifs.txt fimo_clmotif_occurences.bed
+    compute_CLmotif_scores.sh ref.fa pum2.aligned.prepro.R2.bam motifs.xml motifs.txt fimo_clmotif_occurences.bed
 
 The computed scores are then handed over to PureCLIP together with the parameter -nim 4, indicating that scores with associated motif IDs 1-4 will be used (default: only scores with motif ID 1 will be used). 
 
-    pureclip -i pum2.aligned.pooled.R2.bam -bai pum2.aligned.pooled.R2.bam.bai -g hg19_ref.fasta -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv '1;2;3;' -nim 4 -fis fimo_clmotif_occurences.bed
+    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv '1;2;3;' -nim 4 -fis fimo_clmotif_occurences.bed
 
 
 
