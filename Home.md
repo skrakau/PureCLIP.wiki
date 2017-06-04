@@ -8,17 +8,21 @@ Before you start, please check
 
 * [[Preprocess iCLIP/eCLIP-seq reads | https://github.com/skrakau/PureCLIP/wiki/Preprocessing/]]
 
-We use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCSR661ICQ/]] from ENCODE ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]]), preprocessed as described in the previous step.
+In the following we use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCSR661ICQ/]] from ENCODE ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]]), preprocessed as described in the previous step.
 
-Alternatively you can download the preprocessed [[ENCODE data | https://www.encodeproject.org/files/ENCFF280ONP/@@download/ENCFF280ONP.bam]], and filter the paired-end data to keep only R2:
+#### Preparing sample files
+Alternatively you can download preprocessed [[data from ENCODE | https://www.encodeproject.org/files/ENCFF280ONP/@@download/ENCFF280ONP.bam]], and filter the paired-end data to keep only R2:
 
+    wget -O pum2.aligned.prepro.bam https://www.encodeproject.org/files/ENCFF280ONP/@@download/ENCFF280ONP.bam
     samtools view -hb -f 130 pum2.aligned.prepro.bam -o pum2.aligned.prepro.R2.bam
     samtools index pum2.aligned.prepro.R2.bam
 
 
 As a reference genome, you can download e.g. the FASTA file from ENSEMBL:
 
-    wget ftp://ftp.ensembl. org/pub/release-77/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_ assembly.fa.gz -O ref.GRCh38.fa
+    wget -O ref.GRCh38.fa.gz ftp://ftp.ensembl.org/pub/release-77/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz 
+    gunzip ref.GRCh38.fa.gz
+
 
  ## PureCLIP in basic mode
 PureCLIP expects aligned reads as input, more precisely it assumes only reads containing information about potential truncation events: R1 for iCLIP data and R2 for eCLIP data.
@@ -35,7 +39,7 @@ With -nt the number threads for parallelization can be specified.
 
  ## PureCLIP incorporating input control data
 
-To run PureCLIP with input control data, additionally hand over the (preprocessed) BAM file from the input experiment with -ibam and the associated BAI file with -bai:
+To run PureCLIP with input control data, additionally hand over the (preprocessed) BAM file from the input experiment with -ibam and the associated BAI file with -ibai:
 
     pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -o PureCLIP.crosslink_sites.cov_inputSignal.bed -nt 10 -iv '1;2;3;' -g1g2k -ibam input_pum2.prepro.R2.bam -ibai input_pum2.prepro.R2.bam.bai
 
@@ -67,10 +71,19 @@ The computed scores are then handed over to PureCLIP together with the parameter
 
 The main output of PureCLIP is a BED6 file, containing individual crosslink sites together with a score:
 
-chromosome, start, (start+1), (state=3), score, strand
+1. **chr:** Name of the chromosome or scaffold.
+2. **start:** Position of crosslink site.
+3. **end:** Position behind crosslink site (start+1).
+4. **state:** '3'
+5. **score:** log posterior probability ratio of the first and second likely state.
+6. **strand:** + or -
 
-Optionally, if an output file for binding regions is specified with --or, individual crosslink sites with a distance <= d (specified with --dm) are merged and given out in a separate BED6 file:
-
-chromosome, start, end, 'score1;score2;score3;', score, strand 
-
-where the 4th column contains the individiual crosslink scores, while the 5th column is the sum of these scores.     
+Optionally, if an output file for binding regions is specified with -or, individual crosslink sites with a distance <= d (specified with -dm, default 8 bp) are merged and given out in a separate BED6 file:
+ 
+1. **chr** Name of the chromosome or scaffold.
+2. **start:** Start position, position of first crosslink site.
+3. **end:** End position, position behind last crosslink site.
+4. **indiv. scores:** 'score1;score2;score3;' 
+5. **score:** Sum of log posterior probability ratio scores.
+6. **strand:** + or -
+  
