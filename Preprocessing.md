@@ -1,7 +1,7 @@
 This tutorial will walk you through an example how to preprocess your iCLIP/eCLIP data before analysing it.
 This only serves as a guide and you can of course also use your own CLIP-seq preprocessing workflow.
 
-## Requirements for this preprocessing tutorial
+## Requirements for this tutorial
 * [[cutadapt | https://github.com/marcelm/cutadapt]]
 * [[samtools | https://github.com/samtools/samtools]]
 * [[STAR | https://github.com/alexdobin/STAR]] 
@@ -10,7 +10,7 @@ This only serves as a guide and you can of course also use your own CLIP-seq pre
 
 ## Data retrieval
 Let's start with downloading the data.
-We use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCSR661ICQ/]] from ENCODE ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]])
+We use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCSR661ICQ/]] from ENCODE ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]]):
 
     mkdir rep1 rep2 
     wget -O rep1/reads.R1.fastq.gz https://www.encodeproject.org/files/ENCFF956TOZ/@@download/ENCFF956TOZ.fastq.gz
@@ -18,16 +18,16 @@ We use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCSR66
     wget -O rep2/reads.R1.fastq.gz https://www.encodeproject.org/files/ENCFF041KJT/@@download/ENCFF041KJT.fastq.gz
     wget -O rep2/reads.R2.fastq.gz https://www.encodeproject.org/files/ENCFF462SCV/@@download/ENCFF462SCV.fastq.gz
 
-As a reference genome, we can download e.g. the primary assembly (chromosomes and scaffolds) from ENSEMBL:
+We download the reference genome (primary assembly containing chromosomes and scaffolds) and the genome annotation (comprehensive set) from [[ GENCODE | http://www.gencodegenes.org/ ]]:
 
-    wget -O ref.GRCh38.fa.gz ftp://ftp.ensembl.org/pub/release-77/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz 
+    wget -O ref.GRCh38.fa.gz ftp://ftp.sanger.ac.uk/pub/gencode/Gencode_human/release_26/GRCh38.primary_assembly.genome.fa.gz 
     gunzip ref.GRCh38.fa.gz
 
-For genome annotation we use the comprehensive set from Gencode
-
-    wget -O annotation.v26.gtf ftp://ftp.sanger.ac.uk/pub/gencode/Gencode_human/release_26/gencode.v26.primary_assembly.annotation.gtf.gz
+    wget -O annotation.v26.gtf.gz ftp://ftp.sanger.ac.uk/pub/gencode/Gencode_human/release_26/gencode.v26.primary_assembly.annotation.gtf.gz
+    gunzip annotation.v26.gtf.gz
 
 Please note, that the following steps need to be done for both replicates, while only being described for rep1.
+
 
 ## Adaptor trimming
 Possible adapter contaminations at 3' ends can be removed using the tool [[cutadapt | https://github.com/marcelm/cutadapt]], while discarding reads shorter than 18bp: 
@@ -41,7 +41,7 @@ For eCLIP data, it was suggested ([[Van Nostrand et. al, 2016| https://www.ncbi.
 
 ## Preparing read IDs for UMI
 We remove PCR duplicates based on the mapping position and random barcodes using UMI, which requires the read ID in the format _@HISEQ:87:00000000_BARCODE read1_.
-Therefore we append the barcode to the read ID with the following command
+Therefore we append the barcode to the read ID prior the mapping, using the following command:
 
     zcat rep1/reads.R1.trimmed2.fastq.gz > rep1/reads.R1.trimmed2.fastq
     zcat rep1/reads.R2.trimmed2.fastq.gz > rep1/reads.R2.trimmed2.fastq
@@ -70,7 +70,7 @@ The aligned reads will be written to STAR/Aligned.sortedByCoord.out.bam .
 ## Filtering
 We filter the aligned reads to obtain only reads mapping against the main chromosomes:
  
-        samtools view -hb -f 2 rep1/STAR/Aligned.sortedByCoord.out.bam -o rep1/aligned.f.bam 1:1 10:1 11:1 12:1 13:1 14:1 15:1 16:1 17:1 18:1 19:1 2:1 20:1 21:1 22:1 3:1 4:1 5:1 6:1 7:1 8:1 9:1 X:1 Y:1
+        samtools view -hb -f 2 rep1/STAR/Aligned.sortedByCoord.out.bam -o rep1/aligned.f.bam chr1:1 chr10:1 chr11:1 chr12:1 chr13:1 chr14:1 chr15:1 chr16:1 chr17:1 chr18:1 chr19:1 chr2:1 chr20:1 chr21:1 chr22:1 chr3:1 chr4:1 chr5:1 chr6:1 chr7:1 chr8:1 chr9:1 chrX:1 chrY:1
         samtools index rep1/aligned.f.bam
 
 ## PCR duplicate removal using UMI
