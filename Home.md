@@ -69,13 +69,15 @@ You can use the provided precompiled list of [common_CL-motifs](https://github.c
     wget -O motifs.xml https://github.com/skrakau/PureCLIP_data/blob/master/common_CL-motifs/dreme.w10.k4.xml
 
 If you want to compute the CL-motifs specific to the used eCLIP experiment, please have a look [here](https://github.com/skrakau/PureCLIP/wiki/Compute-custom-CL-motifs-and-scores).
-Assume we have give a set of CL-motifs, we need to use [FIMO](http://meme-suite.org/doc/fimo.html) ([[Grant et. al, 2011| https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3065696/]]) to compute motif occurrences associated with a score within your reference.
-The following script first retrieves reference regions covered by the target experiment, then runs FIMO to compute position-wise CL-motif match scores and chooses for each position the motif with the highest score:
+Assume we have given a set of CL-motifs, we use [FIMO](http://meme-suite.org/doc/fimo.html) ([[Grant et. al, 2011| https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3065696/]]) to compute motif occurrences associated with a score within the reference sequence.
+The following provided script (distributed with PureCLIP) first retrieves reference regions covered by the target experiment, then runs FIMO to compute position-wise CL-motif match scores within such regions and chooses for each position the motif with the highest score:
 
     export BEDTOOLS=/path/to/bedtools        # if not specified, PATH is searched
     export FIMO=/path/to/fimo                # if not specified, PATH is searched
     export WINEXTRACT=/path/to/winextract    # built together with PureCLIP
     compute_CLmotif_scores.sh ref.hg19.fa aligned.prepro.R2.bam motifs.xml motifs.txt fimo_clmotif_occurences.bed
+
+The resulting CL-motif scores are written to `fimo_clmotif_occurences.bed`.
 
 #### PureCLIP
 
@@ -109,4 +111,10 @@ Optionally, if an output file for binding regions is specified with `-or`, indiv
   
 
 ***
+
+## User options
+
+For a full list of user options, please type:
+
+    pureclip --help
 
