@@ -79,7 +79,7 @@ The following script first retrieves reference regions covered by the target exp
 
 #### PureCLIP
 
-The computed scores are then handed over to PureCLIP together with the parameter `-nim 4`, indicating that scores with associated motif IDs 1-4 will be used (default: only scores with motif ID 1 will be used). 
+The computed scores are then handed over to PureCLIP together with the parameter `-nim 4`, indicating that scores with associated motif IDs 1-4 will be used (default: only scores with motif ID 1 are used). 
 
     pureclip -i aligned.prepro.R2.bam -bai aligned.prepro.R2.bam.bai -g ref.hg19.fa -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv 'chr1;chr2;chr3;' -nim 4 -fis fimo_clmotif_occurences.bed
 
@@ -89,7 +89,7 @@ The computed scores are then handed over to PureCLIP together with the parameter
 
 ## PureCLIPs output
 
-The main output of PureCLIP is a BED6 file, containing individual crosslink sites together with a score:
+The main output of PureCLIP is a BED6 file containing individual crosslink sites associated with a score:
 
 1. **chr:** Name of the chromosome or scaffold.
 2. **start:** Position of crosslink site.
@@ -98,7 +98,7 @@ The main output of PureCLIP is a BED6 file, containing individual crosslink site
 5. **score:** log posterior probability ratio of the first and second likely state.
 6. **strand:** + or -
 
-Optionally, if an output file for binding regions is specified with -or, individual crosslink sites with a distance <= d (specified with -dm, default 8 bp) are merged and given out in a separate BED6 file:
+Optionally, if an output file for binding regions is specified with `-or`, individual crosslink sites with a distance <= d (specified with `-dm`, default 8 bp) are merged and given out in a separate BED6 file:
  
 1. **chr:** Name of the chromosome or scaffold.
 2. **start:** Start position, position of first crosslink site.
@@ -109,4 +109,4 @@ Optionally, if an output file for binding regions is specified with -or, individ
   
 
 ***
-If you run into problems, you can have a look at the [Trouble Shooting FAQs](https://github.com/skrakau/PureCLIP/wiki/Trouble-Shooting---FAQs) or send an email to krakau@molgen.mpg.de.
+
