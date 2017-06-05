@@ -11,21 +11,21 @@ and if necessary
 #### Preparing sample files for minimal example
 As a first example you can download preprocessed [[data from ENCODE | https://www.encodeproject.org/experiments/ENCSR661ICQ/]], and filter the paired-end data to keep only R2:
 
-    wget -O aligned.prepro.bam https://www.encodeproject.org/files/ENCFF732EQX/@@download/ENCFF732EQX.bam
+    wget -O aligned.prepro.bam https://www.encodeproject.org/files/ENCFF280ONP/@@download/ENCFF280ONP.bam
     samtools view -hb -f 130 aligned.prepro.bam -o aligned.prepro.R2.bam
     samtools index aligned.prepro.R2.bam
 
-As a reference genome you can download e.g. the primary assembly (chromosomes and transcripts) from [[ GENCODE | http://www.gencodegenes.org/ ]]:
+Additionally, we need the corresponding reference genome:
 
-    wget -O ref.GRCh38.fa.gz ftp://ftp.sanger.ac.uk/pub/gencode/Gencode_human/release_26/GRCh38.primary_assembly.genome.fa.gz 
-    gunzip ref.GRCh38.fa.gz
+    wget -O ref.hg19.fa.gz https://www.encodeproject.org/files/female.hg19/@@download/female.hg19.fasta.gz 
+    gunzip ref.hg19.fa.gz
 
 
 
  ## PureCLIP in basic mode
 To run PureCLIP in basic mode, it requires BAM and BAI files, the reference genome and a specified output file: 
 
-    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -iv 'chr1;chr2;chr3;' -nt 10 -o PureCLIP.crosslink_sites.bed
+    pureclip -i aligned.prepro.R2.bam -bai aligned.prepro.R2.bam.bai -g ref.hg19.fa -iv 'chr1;chr2;chr3;' -nt 10 -o PureCLIP.crosslink_sites.bed
 
 With `-iv` the chromosomes (or transcripts) can be specified that will be used to learn the parameters of PureCLIPs HMM.
 This reduces the memory consumption and runtime.
@@ -38,7 +38,7 @@ With `-nt` the number threads for parallelization can be specified.
 
 To run PureCLIP with input control data, additionally hand over the (preprocessed) BAM file from the input experiment with `-ibam` and the associated BAI file with `-ibai`:
 
-    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -iv 'chr1;chr2;chr3;' -nt 10 -o PureCLIP.crosslink_sites.cov_inputSignal.bed -g1g2k -ibam pum2_input.prepro.R2.bam -ibai pum2_input.prepro.R2.bam.bai
+    pureclip -i aligned.prepro.R2.bam -bai aligned.prepro.R2.bam.bai -g ref.hg19.fa -iv 'chr1;chr2;chr3;' -nt 10 -o PureCLIP.crosslink_sites.cov_inputSignal.bed -g1g2k -ibam input.aligned.prepro.R2.bam -ibai input.aligned.prepro.R2.bam.bai
 
 The parameter `-g1g2k` constraints the shape parameter of the second gamma distribution to be smaller or equal than the shape parameter of the first gamma distribution. 
 
@@ -54,13 +54,11 @@ The following script first retrieves reference regions covered by the target exp
     export BEDTOOLS=/path/to/bedtools        # if not specified, PATH is searched
     export FIMO=/path/to/fimo                # if not specified, PATH is searched
     export WINEXTRACT=/path/to/winextract    # built together with PureCLIP
-    compute_CLmotif_scores.sh ref.fa pum2.aligned.prepro.R2.bam motifs.xml motifs.txt fimo_clmotif_occurences.bed
+    compute_CLmotif_scores.sh ref.hg19.fa aligned.prepro.R2.bam motifs.xml motifs.txt fimo_clmotif_occurences.bed
 
 The computed scores are then handed over to PureCLIP together with the parameter `-nim 4`, indicating that scores with associated motif IDs 1-4 will be used (default: only scores with motif ID 1 will be used). 
 
-    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv 'chr1;chr2;chr3;' -nim 4 -fis fimo_clmotif_occurences.bed
-
-
+    pureclip -i aligned.prepro.R2.bam -bai aligned.prepro.R2.bam.bai -g ref.hg19.fa -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv 'chr1;chr2;chr3;' -nim 4 -fis fimo_clmotif_occurences.bed
 
 
 
@@ -84,3 +82,6 @@ Optionally, if an output file for binding regions is specified with -or, individ
 5. **score:** Sum of log posterior probability ratio scores.
 6. **strand:** + or -
   
+
+***
+If you run into problems, you can have a look at [Trouble Shooting FAQs](https://github.com/skrakau/PureCLIP/wiki/Trouble-Shooting---FAQs) or send an email to krakau@molgen.mpg.de.
