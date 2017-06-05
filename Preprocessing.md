@@ -87,7 +87,7 @@ Finally, we merge the preprocessed alignments of the individual replicates:
 
     samtools merge -f aligned.f.duplRm.pooled.bam rep1/aligned.f.duplRm.bam rep2/aligned.f.duplRm.bam
 
-and filter for R2:
+and filter for R2, to keep only reads containing information about potential truncation events (for iCLIP data this would be R1):
  
     samtools view -hb -f 130 aligned.f.duplRm.pooled.bam -o aligned.f.duplRm.pooled.R2.bam
     samtools index aligned.f.duplRm.pooled.R2.bam
