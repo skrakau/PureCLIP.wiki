@@ -1,4 +1,4 @@
-Welcome to the PureCLIP wiki!
+Welcome to the PureCLIP wiki! (work in progress)
 
 PureCLIP is a tool to detect protein-RNA interaction footprints from single-nucleotide CLIP-seq data, such as iCLIP and eCLIP.
 
@@ -9,25 +9,23 @@ and if necessary
 * [[Preprocess iCLIP/eCLIP-seq reads | https://github.com/skrakau/PureCLIP/wiki/Preprocessing/]].
 
 #### Preparing sample files for minimal example
-As a first example you can download preprocessed [[data from ENCODE | https://www.encodeproject.org/files/ENCFF280ONP/@@download/ENCFF280ONP.bam]], and filter the paired-end data to keep only R2:
+As a first example you can download preprocessed [[data from ENCODE | https://www.encodeproject.org/experiments/ENCSR661ICQ/]], and filter the paired-end data to keep only R2:
 
-    wget -O pum2.aligned.prepro.bam https://www.encodeproject.org/files/ENCFF280ONP/@@download/ENCFF280ONP.bam
-    samtools view -hb -f 130 pum2.aligned.prepro.bam -o pum2.aligned.prepro.R2.bam
-    samtools index pum2.aligned.prepro.R2.bam
+    wget -O aligned.prepro.bam https://www.encodeproject.org/files/ENCFF732EQX/@@download/ENCFF732EQX.bam
+    samtools view -hb -f 130 aligned.prepro.bam -o aligned.prepro.R2.bam
+    samtools index aligned.prepro.R2.bam
 
-As a reference genome, you can download e.g. the FASTA file from ENSEMBL:
+As a reference genome you can download e.g. the primary assembly (chromosomes and transcripts) from [[ GENCODE | http://www.gencodegenes.org/ ]]:
 
-    wget -O ref.GRCh38.fa.gz ftp://ftp.ensembl.org/pub/release-77/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz 
+    wget -O ref.GRCh38.fa.gz ftp://ftp.sanger.ac.uk/pub/gencode/Gencode_human/release_26/GRCh38.primary_assembly.genome.fa.gz 
     gunzip ref.GRCh38.fa.gz
 
 
 
-
  ## PureCLIP in basic mode
-PureCLIP expects aligned reads as input, more precisely it assumes only reads containing information about potential truncation events: R1 for iCLIP data and R2 for eCLIP data.
 To run PureCLIP in basic mode, it requires BAM and BAI files, the reference genome and a specified output file: 
 
-    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -iv '1;2;3;' -nt 10 -o PureCLIP.crosslink_sites.bed
+    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -iv 'chr1;chr2;chr3;' -nt 10 -o PureCLIP.crosslink_sites.bed
 
 With `-iv` the chromosomes (or transcripts) can be specified that will be used to learn the parameters of PureCLIPs HMM.
 This reduces the memory consumption and runtime.
@@ -40,7 +38,7 @@ With `-nt` the number threads for parallelization can be specified.
 
 To run PureCLIP with input control data, additionally hand over the (preprocessed) BAM file from the input experiment with `-ibam` and the associated BAI file with `-ibai`:
 
-    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -iv '1;2;3;' -nt 10 -o PureCLIP.crosslink_sites.cov_inputSignal.bed -g1g2k -ibam pum2_input.prepro.R2.bam -ibai pum2_input.prepro.R2.bam.bai
+    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -iv 'chr1;chr2;chr3;' -nt 10 -o PureCLIP.crosslink_sites.cov_inputSignal.bed -g1g2k -ibam pum2_input.prepro.R2.bam -ibai pum2_input.prepro.R2.bam.bai
 
 The parameter `-g1g2k` constraints the shape parameter of the second gamma distribution to be smaller or equal than the shape parameter of the first gamma distribution. 
 
@@ -60,7 +58,7 @@ The following script first retrieves reference regions covered by the target exp
 
 The computed scores are then handed over to PureCLIP together with the parameter `-nim 4`, indicating that scores with associated motif IDs 1-4 will be used (default: only scores with motif ID 1 will be used). 
 
-    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv '1;2;3;' -nim 4 -fis fimo_clmotif_occurences.bed
+    pureclip -i pum2.aligned.prepro.R2.bam -bai pum2.aligned.prepro.R2.bam.bai -g ref.GRCh38.fa -o PureCLIP.crosslink_sites.cov_CLmotifs.bed -nt 10 -iv 'chr1;chr2;chr3;' -nim 4 -fis fimo_clmotif_occurences.bed
 
 
 
