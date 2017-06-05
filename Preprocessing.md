@@ -1,16 +1,17 @@
 This tutorial will walk you through an example how to preprocess your iCLIP/eCLIP data before analysing it.
-This only serves as a guide and you can of course also use your own CLIP-seq preprocessing workflow.
+This only serves as a guide and you can of course as well use your own CLIP-seq preprocessing workflow.
 
 ## Requirements for this tutorial
-* [[cutadapt | https://github.com/marcelm/cutadapt]]
-* [[samtools | https://github.com/samtools/samtools]]
-* [[STAR | https://github.com/alexdobin/STAR]] 
-* [[UMI | https://github.com/CGATOxford/UMI-tools]]
-* [[fastqc | https://www.bioinformatics.babraham.ac.uk/projects/fastqc/]]
+The following tools are used within this tutorial: 
+* [[cutadapt | https://github.com/marcelm/cutadapt]] (v1.12)
+* [[samtools | https://github.com/samtools/samtools]] (v0.1.19-44428cd)
+* [[STAR | https://github.com/alexdobin/STAR]] (v2.5.1b)
+* [[UMI | https://github.com/CGATOxford/UMI-tools]] (v0.4.3)
+* [[fastqc | https://www.bioinformatics.babraham.ac.uk/projects/fastqc/]] (v0.11.5)
 
 ## Data retrieval
 Let's start with downloading the data.
-We use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCSR661ICQ/]] from ENCODE ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]]):
+We use the raw [[PUM2 eCLIP sequencing data | https://www.encodeproject.org/experiments/ENCSR661ICQ/]] from ENCODE ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]]):
 
     mkdir rep1 rep2 
     wget -O rep1/reads.R1.fastq.gz https://www.encodeproject.org/files/ENCFF956TOZ/@@download/ENCFF956TOZ.fastq.gz
@@ -18,7 +19,7 @@ We use the [[PUM2 eCLIP data | https://www.encodeproject.org/experiments/ENCSR66
     wget -O rep2/reads.R1.fastq.gz https://www.encodeproject.org/files/ENCFF041KJT/@@download/ENCFF041KJT.fastq.gz
     wget -O rep2/reads.R2.fastq.gz https://www.encodeproject.org/files/ENCFF462SCV/@@download/ENCFF462SCV.fastq.gz
 
-We download the reference genome (primary assembly containing chromosomes and scaffolds) and the genome annotation (comprehensive set) from [[ GENCODE | http://www.gencodegenes.org/ ]]:
+We download the human reference genome (primary assembly containing chromosomes and scaffolds) and the genome annotation (comprehensive set) from [[ GENCODE | http://www.gencodegenes.org/ ]]:
 
     wget -O ref.GRCh38.fa.gz ftp://ftp.sanger.ac.uk/pub/gencode/Gencode_human/release_26/GRCh38.primary_assembly.genome.fa.gz 
     gunzip ref.GRCh38.fa.gz
