@@ -1,1 +1,2 @@
-If you have any questions or comments, please contact krakau@molgen.mpg.de
+If you run into problems, you can have a look at the [Trouble Shooting FAQs](https://github.com/skrakau/PureCLIP/wiki/Trouble-Shooting---FAQs).
+For any further questions or comments, please contact krakau@molgen.mpg.de.
