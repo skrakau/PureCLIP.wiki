@@ -1,4 +1,4 @@
-Welcome to the PureCLIP wiki! (currently work in progress)
+Welcome to the PureCLIP wiki! 
 
 PureCLIP is a tool to detect protein-RNA interaction footprints from single-nucleotide CLIP-seq data, such as iCLIP and eCLIP.
 
@@ -84,4 +84,4 @@ Optionally, if an output file for binding regions is specified with -or, individ
   
 
 ***
-If you run into problems, you can have a look at [Trouble Shooting FAQs](https://github.com/skrakau/PureCLIP/wiki/Trouble-Shooting---FAQs) or send an email to krakau@molgen.mpg.de.
+If you run into problems, you can have a look at the [Trouble Shooting FAQs](https://github.com/skrakau/PureCLIP/wiki/Trouble-Shooting---FAQs) or send an email to krakau@molgen.mpg.de.
