@@ -2,12 +2,13 @@ This tutorial will walk you through an example how to preprocess your iCLIP/eCLI
 This only serves as a guide and you can of course as well use your own CLIP-seq preprocessing workflow.
 
 ## Requirements for this tutorial
-The following tools are used within this tutorial: 
+The tutorial requires the following tools (and was tested for the specified versions): 
 * [[cutadapt | https://github.com/marcelm/cutadapt]] (v1.12)
 * [[samtools | https://github.com/samtools/samtools]] (v0.1.19-44428cd)
 * [[STAR | https://github.com/alexdobin/STAR]] (v2.5.1b)
 * [[UMI | https://github.com/CGATOxford/UMI-tools]] (v0.4.3)
 * [[fastqc | https://www.bioinformatics.babraham.ac.uk/projects/fastqc/]] (v0.11.5)
+
 
 ## Data retrieval
 Let's start with downloading the data.
