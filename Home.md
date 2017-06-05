@@ -1,4 +1,4 @@
-Welcome to the PureCLIP wiki! (work in progress)
+Welcome to the PureCLIP wiki! (currently work in progress)
 
 PureCLIP is a tool to detect protein-RNA interaction footprints from single-nucleotide CLIP-seq data, such as iCLIP and eCLIP.
 
