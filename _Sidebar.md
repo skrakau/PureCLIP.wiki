@@ -6,5 +6,5 @@
 
 [**Compute custom CL-motifs**](https://github.com/skrakau/PureCLIP/wiki/Compute-custom-CL-motifs-and-scores)
 
-[**Trouble-Shooting - FAQs**](https://github.com/skrakau/PureCLIP/wiki/https://github.com/skrakau/PureCLIP/wiki/Trouble-Shooting---FAQs)
+[**Trouble-Shooting - FAQs**](https://github.com/skrakau/PureCLIP/wiki/Trouble-Shooting---FAQs)
 
