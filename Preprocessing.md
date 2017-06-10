@@ -66,7 +66,7 @@ Next, we map the reads (R1 and R2) against the indexed genome:
     STAR --outSAMtype BAM SortedByCoordinate --runThreadN 10 --genomeDir genome_index/ --readFilesIn rep1/reads.R1.trimmed2.bc.fastq.gz rep1/reads.R2.trimmed2.bc.fastq.gz --readFilesCommand  zcat --outFilterType BySJout --outFilterMultimapNmax 1 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --scoreDelOpen -1 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --outFileNamePrefix rep1/STAR/ --alignEndsType EndToEnd 
 
 The parameter `--outFilterMultimapNmax 1` ensures only uniquely mapping reads will be reported.
-Since we used the primary assembly containing scaffolds as reference, this enables us to filter out reads that map both against a main chromosome and against a scaffold (e.g. ribosomal RNA).   
+Since we used the primary assembly containing scaffolds as reference, this enables us to filter out reads that map both against a main chromosome and against a scaffold (e.g. ribosomal RNA).
 Furthermore, it is important to use the `--alignEndsType EndToEnd` setting, to ensure the mapping of the whole read.
 The aligned reads will be written then to STAR/Aligned.sortedByCoord.out.bam .
 
