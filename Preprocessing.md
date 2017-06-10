@@ -100,4 +100,5 @@ and filter for R2, to keep only reads containing information about potential tru
 It's always a good idea to assess the quality of the data prior to the actual analysis.
 For this we use [[fastqc | https://www.bioinformatics.babraham.ac.uk/projects/fastqc/]]:
 
+    mkdir fastqc
     fastqc -o fastqc/ aligned.f.duplRm.pooled.R2.bam
