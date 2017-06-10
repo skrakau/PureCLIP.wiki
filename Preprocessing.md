@@ -32,11 +32,11 @@ Please note, that the following steps need to be done for both replicates, while
 
 
 ## Adaptor trimming
-Possible adapter contaminations at 3' ends can be removed using the tool [[cutadapt | https://github.com/marcelm/cutadapt]] [[(Martin, 2011) | http://journal.embnet.org/index.php/embnetjournal/article/view/200]] (as done by the YEO lab for the ENCODE [processing pipeline](https://www.encodeproject.org/documents/dde0b669-0909-4f8b-946d-3cb9f35a6c52/@@download/attachment/eCLIP_analysisSOP_v1.P.pdf)), while discarding reads shorter than 18bp: 
+Possible adapter contaminations at 3' ends can be removed using the tool [[cutadapt | https://github.com/marcelm/cutadapt]] [[(Martin, 2011) | http://journal.embnet.org/index.php/embnetjournal/article/view/200]] (as done by the YEO lab in the ENCODE [processing pipeline](https://www.encodeproject.org/documents/dde0b669-0909-4f8b-946d-3cb9f35a6c52/@@download/attachment/eCLIP_analysisSOP_v1.P.pdf)), while discarding reads shorter than 18bp: 
 
     cutadapt -f fastq --match-read-wildcards --times 1 -e 0.1 -O 1 --quality-cutoff 6 -m 18 -a NNNNNAGATCGGAAGAGCACACGTCTGAACTCCAGTCAC -g CTTCCGATCTACAAGTT  -g CTTCCGATCTTGGTCCT -A AACTTGTAGATCGGA -A AGGACCAAGATCGGA -A ACTTGTAGATCGGAA -A GGACCAAGATCGGAA  -A CTTGTAGATCGGAAG  -A GACCAAGATCGGAAG -A TTGTAGATCGGAAGA -A ACCAAGATCGGAAGA -A TGTAGATCGGAAGAG -A CCAAGATCGGAAGAG -A GTAGATCGGAAGAGC -A CAAGATCGGAAGAGC -A TAGATCGGAAGAGCG  -A AAGATCGGAAGAGCG -A AGATCGGAAGAGCGT  -A GATCGGAAGAGCGTC -A ATCGGAAGAGCGTCG -A TCGGAAGAGCGTCGT -A CGGAAGAGCGTCGTG -A GGAAGAGCGTCGTGT -o rep1/reads.R1.trimmed.fastq.gz -p rep1/reads.R2.trimmed.fastq.gz rep1/reads.R1.fastq.gz rep1/reads.R2.fastq.gz
 
-For eCLIP data, it was suggested ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]]) to use two rounds of adapter contamination to correct for possible double ligations events.
+For eCLIP data, it was suggested ([[Van Nostrand et. al, 2016| https://www.ncbi.nlm.nih.gov/pubmed/27018577]]) to apply two rounds of adapter trimming to correct for possible double ligations events.
 
     cutadapt -f fastq --match-read-wildcards --times 1 -e 0.1 -O 5 --quality-cutoff 6 -m 18 -A AACTTGTAGATCGGA -A AGGACCAAGATCGGA -A ACTTGTAGATCGGAA -A GGACCAAGATCGGAA -A CTTGTAGATCGGAAG -A GACCAAGATCGGAAG -A TTGTAGATCGGAAGA -A ACCAAGATCGGAAGA -A TGTAGATCGGAAGAG -A CCAAGATCGGAAGAG -A GTAGATCGGAAGAGC -A CAAGATCGGAAGAGC -A TAGATCGGAAGAGCG -A AAGATCGGAAGAGCG -A AGATCGGAAGAGCGT -A GATCGGAAGAGCGTC -A ATCGGAAGAGCGTCG -A TCGGAAGAGCGTCGT -A CGGAAGAGCGTCGTG -A GGAAGAGCGTCGTGT -o rep1/reads.R1.trimmed2.fastq.gz -p rep1/reads.R2.trimmed2.fastq.gz rep1/reads.R1.trimmed.fastq.gz rep1/reads.R2.trimmed.fastq.gz
 
@@ -66,14 +66,16 @@ Next, we map the reads (R1 and R2) against the indexed genome:
     STAR --outSAMtype BAM SortedByCoordinate --runThreadN 10 --genomeDir genome_index/ --readFilesIn rep1/reads.R1.trimmed2.bc.fastq.gz rep1/reads.R2.trimmed2.bc.fastq.gz --readFilesCommand  zcat --outFilterType BySJout --outFilterMultimapNmax 1 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.04 --scoreDelOpen -1 --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --outFileNamePrefix rep1/STAR/ --alignEndsType EndToEnd 
 
 The parameter `--outFilterMultimapNmax 1` ensures only uniquely mapping reads will be reported.
-We used the primary assembly containing scaffolds as reference, since this allows us to filter out reads that map both against a main chromosome and against a scaffold (e.g. ribosomal RNA).   
-The aligned reads will be written to STAR/Aligned.sortedByCoord.out.bam .
+Since we used the primary assembly containing scaffolds as reference, this enables us to filter out reads that map both against a main chromosome and against a scaffold (e.g. ribosomal RNA).   
+Furthermore, it is important to use the `--alignEndsType EndToEnd` setting, to ensure the mapping of the whole read.
+The aligned reads will be written then to STAR/Aligned.sortedByCoord.out.bam .
 
 ## Filtering
 We filter the aligned reads to obtain only reads mapping against the main chromosomes:
  
-        samtools view -hb -f 2 rep1/STAR/Aligned.sortedByCoord.out.bam -o rep1/aligned.f.bam chr1:1 chr10:1 chr11:1 chr12:1 chr13:1 chr14:1 chr15:1 chr16:1 chr17:1 chr18:1 chr19:1 chr2:1 chr20:1 chr21:1 chr22:1 chr3:1 chr4:1 chr5:1 chr6:1 chr7:1 chr8:1 chr9:1 chrX:1 chrY:1
-        samtools index rep1/aligned.f.bam
+    samtools index rep1/STAR/Aligned.sortedByCoord.out.bam
+    samtools view -hb -f 2 rep1/STAR/Aligned.sortedByCoord.out.bam -o rep1/aligned.f.bam chr1:1 chr2:1 chr3:1 chr4:1 chr5:1 chr6:1 chr7:1 chr8:1 chr9:1 chr10:1 chr11:1 chr12:1 chr13:1 chr14:1 chr15:1 chr16:1 chr17:1 chr18:1 chr19:1 chr20:1 chr21:1 chr22:1 chrX:1 chrY:1
+    samtools index rep1/aligned.f.bam
 
 ## PCR duplicate removal using UMI
 
