@@ -52,9 +52,8 @@ Beside the target PUM2 eCLIP data, we download the corresponding preprocessed [[
 #### PureCLIP
 To run PureCLIP with input control data, additionally hand over the (preprocessed) BAM file from the input experiment with `-ibam` and the associated BAI file with `-ibai`:
 
-    pureclip -i aligned.prepro.R2.bam -bai aligned.prepro.R2.bam.bai -g ref.hg19.fa -iv 'chr1;chr2;chr3;' -nt 10 -o PureCLIP.crosslink_sites.cov_inputSignal.bed -g1g2k -ibam input.aligned.prepro.R2.bam -ibai input.aligned.prepro.R2.bam.bai
+    pureclip -i aligned.prepro.R2.bam -bai aligned.prepro.R2.bam.bai -g ref.hg19.fa -iv 'chr1;chr2;chr3;' -nt 10 -o PureCLIP.crosslink_sites.cov_inputSignal.bed -ibam input.aligned.prepro.R2.bam -ibai input.aligned.prepro.R2.bam.bai
 
-The parameter `-g1g2k` constraints the shape parameter of the second gamma distribution to be smaller or equal than the shape parameter of the first gamma distribution. 
 
 
 ***
